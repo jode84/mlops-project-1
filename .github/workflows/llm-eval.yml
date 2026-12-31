@@ -44,3 +44,20 @@ jobs:
               assert case.get("input") and case.get("expected_behavior")
           print(f"Validated {len(cases)} golden-set scenarios (structure only).")
           PY
+
+  publish-agent-image:
+    needs: guardrails-and-golden-set
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Log in to GHCR
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Build and publish agent image
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/mlops-llm-agent:${GITHUB_SHA::7}"
+          docker build -f llm/Dockerfile -t "$IMAGE" .
+          docker push "$IMAGE"
