@@ -143,7 +143,12 @@ def query_agent(request: AgentRequest) -> dict[str, Any]:
         )
         TOKENS.labels(kind="prompt").inc(int(first.get("prompt_eval_count", 0) or 0))
         TOKENS.labels(kind="completion").inc(int(first.get("eval_count", 0) or 0))
-        logger.info("ollama_response_received trace_id=%s prompt_tokens=%s completion_tokens=%s", trace_id, first.get("prompt_eval_count", 0), first.get("eval_count", 0))
+        logger.info(
+            "ollama_response_received trace_id=%s prompt_tokens=%s completion_tokens=%s",
+            trace_id,
+            first.get("prompt_eval_count", 0),
+            first.get("eval_count", 0),
+        )
         assistant_message = first.get("message", {})
         tool_calls = assistant_message.get("tool_calls", [])
         tool_results: list[dict[str, Any]] = []
