@@ -30,7 +30,7 @@ jobs:
       - name: Lint LLM extension
         run: ruff check llm
       - name: Test guardrails and agent orchestration
-        run: pytest -q llm/tests
+        run: PYTHONPATH=. pytest -q llm/tests
       - name: Validate golden-set structure
         run: |
           python - <<'PY'
