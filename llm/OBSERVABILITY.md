@@ -10,7 +10,7 @@ The agent exposes Prometheus metrics at `GET /metrics`:
 - `llm_agent_tokens_total{kind}`: prompt and completion tokens reported by Ollama.
 - `llm_agent_guardrail_blocks_total{reason}`: input requests rejected by guardrails.
 
-Each accepted request response and upstream error includes a generated `trace_id`. The identifier can be used to correlate a client report with application logs once structured request logging is enabled in the runtime. It is not distributed tracing and does not replace OpenTelemetry spans.
+Each accepted request response and upstream error includes a generated `trace_id`. Privacy-safe application log events include the same identifier at request start, Ollama response, Part 1 tool start/completion, and request completion/failure. Prompt text and customer field values are not logged. It is not distributed tracing and does not replace OpenTelemetry spans.
 
 ## Initial service objectives
 
