@@ -64,10 +64,9 @@ spec:
             failureThreshold: 60
             periodSeconds: 10
           readinessProbe:
-            httpGet:
-              path: /
-              port: http
-            periodSeconds: 10
+            exec:
+              command: ["ollama", "show", "qwen2.5:3b"]
+            periodSeconds: 15
           livenessProbe:
             httpGet:
               path: /
