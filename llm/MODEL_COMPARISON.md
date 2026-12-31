@@ -75,3 +75,10 @@ Record the measurement period, hardware, electricity tariff, number of completed
 ## Provisional recommendation
 
 Qwen2.5 3B is the more defensible first candidate for an Arabic-focused assignment because its model card explicitly lists Arabic, while Arabic is not in Meta's official supported-language list for Llama 3.2. This is a **documentation-based reason to test Qwen first, not a measured quality result or final selection**. The final choice must still consider the exact Qwen Research License terms and the measured results from the shared benchmark.
+
+
+## Run the benchmark in GitHub Actions
+
+A manual workflow is available at `.github/workflows/llm-model-benchmark.yml`. From the repository's **Actions** tab, select **llm-model-benchmark**, choose **Run workflow**, keep the default of three repetitions (or enter a value of at least two), and start the run. The workflow installs Ollama on one GitHub-hosted runner, downloads both candidate models, runs the same English and Arabic prompts, and uploads `llm-model-benchmark` containing the raw `model_benchmark.json` report. Use the workflow summary for median/p95 latency, token counts, and tool-call request rate.
+
+This hosted-runner measurement is a reproducible CI-hardware comparison, not a measurement of the eventual Kubernetes cluster or a monetary electricity bill. The script's tool-call rate measures model requests only; it does not execute the Part 1 API. Arabic and semantic quality still require human scoring with the rubric above. Do not fill those scores or a cost-per-1,000-requests figure without the corresponding evidence.
