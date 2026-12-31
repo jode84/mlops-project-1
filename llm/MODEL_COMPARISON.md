@@ -67,6 +67,15 @@ The script **does not execute the Part 1 API** and a tool-call request is not pr
 
 In this single CI run, Qwen's median latency was about 2.8% lower and p95 about 2.3% lower than Llama's. This small runtime difference is not a statistically robust or universal speed claim; it applies only to this run, runner, model tags, and prompt set. It does not establish better answer quality.
 
+## Latest repeated benchmark run
+
+- Workflow run: [53022173638](https://github.com/jode84/mlops-project-1/actions/runs/53022173638) — completed successfully; raw JSON artifact uploaded.
+- Workload: 12 timed executions per model (four English/Arabic prompts repeated three times), plus one warm-up per model, on the same GitHub-hosted runner.
+- Qwen2.5 3B: median 3,391.72 ms; p95 4,596.72 ms; 3,336 prompt tokens; 506 completion tokens. Tool-selection accuracy 12/12 (100%); precision 100%; recall 100%; zero unexpected tool requests and zero missed requests.
+- Llama 3.2 3B: median 3,351.48 ms; p95 4,378.30 ms; 3,543 prompt tokens; 571 completion tokens. Tool-selection accuracy 6/12 (50%); precision 50%; recall 100%; six unexpected tool requests and zero missed requests.
+- Llama was about 1.2% faster by median and 4.8% faster by p95 in this run, while Qwen selected tools more appropriately on this small prompt set. These results are runner- and prompt-set-specific and do not establish overall model quality.
+- The new run differs from the earlier run, so do not combine their latency samples into one average. The latest run's raw output is in the `llm-model-benchmark` artifact attached to the workflow run.
+
 ## Manual quality rubric
 
 Score each generated answer from 1 (poor) to 5 (excellent), using the same prompts and a reviewer who can assess Arabic:
@@ -79,7 +88,13 @@ Score each generated answer from 1 (poor) to 5 (excellent), using the same promp
 | Tool selection | Does it request `predict_churn` for a complete prediction request and avoid requesting it for general explanations? |
 | Tool-grounded answer | After the real Part 1 call, does it report the returned result without changing or inventing the probability? |
 
-For each model, record the score per prompt and calculate the average. Keep the raw outputs with the benchmark report so the scores can be reviewed. A blank, ready-to-fill CSV with one row per model/prompt pair is provided at `llm/eval/quality_scorecard_template.csv`; copy it for each review and fill the generated answer and 1–5 scores. Do not treat blank cells as zero or claim a winner until the scorecard has been completed.
+For each model, record the score per prompt and calculate the average. Keep the raw outputs with the benchmark report so the scores can be reviewed. The CSV at `llm/eval/quality_scorecard_template.csv` now contains an **assistant-assisted preliminary review** of the outputs actually returned in the latest artifact. It scores only observable explanation quality and tool selection; correctness/clarity/grounding cells remain blank where the benchmark produced tool-call requests but no final answer, and tool grounding is not measured because the Part 1 API is not executed. These preliminary ratings are not independent human scores; an Arabic-speaking reviewer should confirm the Arabic assessment before presenting it as human evaluation.
+
+## Data residency and processing boundary
+
+The benchmark workflow runs Ollama locally on a temporary GitHub-hosted Actions runner; prompts are sent to that runner's local Ollama endpoint, not to a hosted inference API. The workflow then uploads the raw benchmark JSON as a GitHub Actions artifact (30-day retention). Consequently, the benchmark prompts and generated outputs are processed on GitHub-hosted infrastructure and the benchmark artifact is stored by GitHub. This repository/workflow does **not** establish a production data-residency region, nor does it prove where a future application deployment will process or persist customer data.
+
+For production, record the actual serving host/region, model endpoint, application logs/traces, backups, artifact/object storage region, and any third-party processors. Until that deployment is identified and checked, production data residency is **unverified / not applicable to this CI-only benchmark**. Do not claim production data remains in Jordan or any other specific country based on this workflow.
 
 ## Cost estimate and limits
 
