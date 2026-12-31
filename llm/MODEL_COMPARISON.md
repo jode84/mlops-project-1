@@ -19,7 +19,9 @@ This memo compares two same-size Ollama candidates:
 | Arabic language support | Qwen's model card explicitly lists Arabic among supported languages. | Arabic is not among Meta's eight officially supported languages. It may produce Arabic, but quality and safety need direct testing. |
 | Context window | 32K tokens for Qwen2.5 3B | 128K for the standard model card; quantized variants may have a shorter context limit. Confirm the Ollama tag's actual configuration. |
 | License | Qwen Research License for the 3B variant; **not Apache 2.0**. Review the exact license before redistribution or commercial use. | Llama 3.2 Community License, a custom license with additional terms and an acceptable-use policy; not an OSI-style permissive license. |
-| Tool-call request rate | 6/6 prediction cases (100% requested a tool call) | 6/6 prediction cases (100% requested a tool call) |
+| Tool-call request rate on prediction prompts | 6/6 (100%) | 6/6 (100%) |
+| Unexpected tool requests on explanation prompts | 0/6 | 6/6 |
+| Overall tool-selection accuracy across 12 prompts | 12/12 (100%) | 6/12 (50%) |
 | Arabic quality / correctness | Pending manual scoring on the same Arabic cases. | Pending manual scoring on the same Arabic cases. |
 | Median latency (same CI runner) | 2,491.55 ms | 2,564.03 ms |
 | P95 latency (same CI runner) | 3,331.63 ms | 3,410.68 ms |
@@ -60,7 +62,7 @@ The script **does not execute the Part 1 API** and a tool-call request is not pr
 - Workload: 12 executions per model (four identical English/Arabic prompts repeated three times), plus one warm-up per model.
 - Qwen2.5 3B: median 2,491.55 ms; p95 3,331.63 ms; 3,336 prompt tokens; 533 completion tokens.
 - Llama 3.2 3B: median 2,564.03 ms; p95 3,410.68 ms; 3,543 prompt tokens; 558 completion tokens.
-- Both models requested tool calls in all six prediction cases. This is a **request-rate observation only**; the benchmark does not execute the Part 1 API or verify successful tool completion.
+- Both models requested tool calls in all six prediction cases. In addition, the raw observations show Qwen made no tool requests on the six explanation prompts, while Llama made unexpected tool requests on all six explanation prompts. This gives first-run tool-selection accuracy of 12/12 (100%) for Qwen and 6/12 (50%) for Llama. This is a small prompt-set observation, not a general model-quality score. A tool request is **not proof** that the Part 1 API executed or returned successfully.
 - The raw JSON is uploaded as the `llm-model-benchmark` artifact (30-day retention).
 
 In this single CI run, Qwen's median latency was about 2.8% lower and p95 about 2.3% lower than Llama's. This small runtime difference is not a statistically robust or universal speed claim; it applies only to this run, runner, model tags, and prompt set. It does not establish better answer quality.
