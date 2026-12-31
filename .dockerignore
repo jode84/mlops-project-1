@@ -9,7 +9,6 @@ models/
 tests/
 docs/
 *.md
-llm/
 infra/
 deploy/
 monitoring/
