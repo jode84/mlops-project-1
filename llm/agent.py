@@ -88,9 +88,11 @@ def health() -> dict[str, str]:
 @app.get("/ready")
 def ready() -> dict[str, str]:
     """Readiness check for Ollama and the Part 1 API dependencies."""
+    parsed = urlsplit(PREDICT_URL)
+    part1_health = urlunsplit((parsed.scheme, parsed.netloc, parsed.path.rsplit("/", 1)[0] + "/health", "", ""))
     checks = {
         "ollama": f"{OLLAMA_URL.rstrip('/')}/api/tags",
-        "part1": urlunsplit((*urlsplit(PREDICT_URL)._replace(path=urlsplit(PREDICT_URL).path.rsplit("/", 1)[0] + "/health"),)),
+        "part1": part1_health,
     }
     unavailable = []
     for dependency, url in checks.items():
