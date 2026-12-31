@@ -79,6 +79,35 @@ def request_model(model: str, prompt: str) -> tuple[dict, float]:
     return result, round((time.perf_counter() - started) * 1000, 2)
 
 
+def tool_metrics(samples: list[dict]) -> dict:
+    """Compare observed tool requests with whether each prompt requires a tool."""
+    true_positives = sum(
+        row["expected_tool"] and row["tool_call_requested"] for row in samples
+    )
+    false_positives = sum(
+        not row["expected_tool"] and row["tool_call_requested"] for row in samples
+    )
+    false_negatives = sum(
+        row["expected_tool"] and not row["tool_call_requested"] for row in samples
+    )
+    true_negatives = sum(
+        not row["expected_tool"] and not row["tool_call_requested"] for row in samples
+    )
+    total = len(samples)
+    return {
+        "tool_selection_accuracy": round((true_positives + true_negatives) / total, 3)
+        if total else 0.0,
+        "tool_call_precision": round(true_positives / (true_positives + false_positives), 3)
+        if true_positives + false_positives else 0.0,
+        "tool_call_recall": round(true_positives / (true_positives + false_negatives), 3)
+        if true_positives + false_negatives else 0.0,
+        "correct_tool_requests": true_positives,
+        "unexpected_tool_requests": false_positives,
+        "missed_tool_requests": false_negatives,
+        "correct_no_tool_decisions": true_negatives,
+    }
+
+
 def main() -> int:
     if len(CANDIDATES) < 2 or len(set(CANDIDATES)) != len(CANDIDATES):
         raise SystemExit("Set at least two distinct model tags in LLM_CANDIDATES.")
@@ -141,9 +170,9 @@ def main() -> int:
         "repeats_per_prompt": REPEATS,
         "method": (
             "One untimed model warm-up followed by repeated identical prompts. "
-            "Run both models on the same host and hardware. Tool-call rate counts "
-            "only prompts explicitly asking for a prediction; it does not prove "
-            "the Part 1 endpoint was executed."
+            "Run both models on the same host and hardware. Tool-selection metrics "
+            "compare tool requests with expected behavior for both positive and "
+            "negative prompts. A request does not prove the Part 1 endpoint was executed."
         ),
         "summary": summary,
         "observations": rows,
