@@ -1,6 +1,12 @@
 name: llm-model-benchmark
 
 on:
+  push:
+    branches: [part2-llm-agent-extension]
+    paths:
+      - ".github/workflows/llm-model-benchmark.yml"
+      - "llm/eval/benchmark_models.py"
+      - "llm/agent.py"
   workflow_dispatch:
     inputs:
       repeats:
@@ -44,7 +50,7 @@ jobs:
         env:
           OLLAMA_URL: http://127.0.0.1:11434
           LLM_CANDIDATES: qwen2.5:3b,llama3.2:3b
-          LLM_BENCHMARK_REPEATS: ${{ inputs.repeats }}
+          LLM_BENCHMARK_REPEATS: ${{ github.event_name == 'workflow_dispatch' && inputs.repeats || '3' }}
           LLM_BENCHMARK_OUTPUT: llm/eval/model_benchmark.json
           PYTHONPATH: .
         run: python -m llm.eval.benchmark_models
