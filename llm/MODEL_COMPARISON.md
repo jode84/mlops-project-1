@@ -81,13 +81,25 @@ Score each generated answer from 1 (poor) to 5 (excellent), using the same promp
 
 For each model, record the score per prompt and calculate the average. Keep the raw outputs with the benchmark report so the scores can be reviewed. A blank, ready-to-fill CSV with one row per model/prompt pair is provided at `llm/eval/quality_scorecard_template.csv`; copy it for each review and fill the generated answer and 1–5 scores. Do not treat blank cells as zero or claim a winner until the scorecard has been completed.
 
-## Cost method
+## Cost estimate and limits
 
-For a local Ollama deployment, do not invent a cloud price per token. Estimate:
+### Measured CI benchmark cost
 
-`cost per 1,000 requests = (measured electricity + allocated compute/depreciation + storage/operations) / completed requests × 1,000`
+- The repository is public and the benchmark workflow uses the standard `ubuntu-latest` GitHub-hosted runner.
+- GitHub states that standard GitHub-hosted runner usage is free for public repositories. Therefore, the **GitHub Actions compute charge for this benchmark run is USD $0.00**. This is a CI benchmark cost, not the cost of operating a production inference service.
+- The benchmark calls Ollama locally on that runner; it does not call a paid hosted inference API. Therefore, **hosted-model API charges for these benchmark prompts are USD $0.00**.
+- The uploaded raw benchmark artifact was 1,635 bytes. Artifact storage is separate from runner compute and may be subject to the account's shared storage allowance.
+- GitHub's billing documentation: https://docs.github.com/en/billing/concepts/product-billing/github-actions
 
-Record the measurement period, hardware, electricity tariff, number of completed requests, and total prompt/completion tokens. If the cluster runs on a cloud VM, include the actual VM cost instead of treating local inference as free.
+### Production cost: not yet measurable from this CI run
+
+The CI runner is temporary benchmark infrastructure, not the target deployment host. The benchmark did not measure electricity, cloud VM charges for a serving host, peak memory, storage allocated to persistent model files, or operational overhead. Therefore, a defensible production cost per 1,000 requests **cannot yet be calculated** for either model. Do not report $0 per 1,000 production requests.
+
+For a local Ollama deployment, calculate:
+
+`cost per 1,000 requests = (electricity + allocated compute/depreciation + storage + operations) / completed requests × 1,000`
+
+For a cloud deployment, replace/add the actual VM/GPU and storage charges. Record the measurement period, exact hardware/instance type, electricity tariff or cloud invoice, completed request count, and total prompt/completion tokens. Run both models on the same target hardware before comparing production cost.
 
 ## Provisional recommendation
 
