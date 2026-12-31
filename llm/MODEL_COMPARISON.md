@@ -9,7 +9,7 @@ This memo compares two same-size Ollama candidates:
 - Candidate A: `qwen2.5:3b`
 - Candidate B: `llama3.2:3b`
 
-**No runtime benchmark has been executed in the repository environment yet.** Therefore latency, Arabic answer quality, tool-call success, memory, and cost are deliberately marked *pending measurement*. Do not describe either candidate as the measured winner.
+**A GitHub Actions runtime benchmark has completed** for both candidates on the same hosted runner (12 prompt executions per model). Measured latency and token counts are recorded below. Arabic/semantic answer quality, peak memory, model disk size, and monetary cost remain *pending separate measurement*. Do not describe either candidate as the quality winner.
 
 ## Evidence-based comparison
 
@@ -19,9 +19,11 @@ This memo compares two same-size Ollama candidates:
 | Arabic language support | Qwen's model card explicitly lists Arabic among supported languages. | Arabic is not among Meta's eight officially supported languages. It may produce Arabic, but quality and safety need direct testing. |
 | Context window | 32K tokens for Qwen2.5 3B | 128K for the standard model card; quantized variants may have a shorter context limit. Confirm the Ollama tag's actual configuration. |
 | License | Qwen Research License for the 3B variant; **not Apache 2.0**. Review the exact license before redistribution or commercial use. | Llama 3.2 Community License, a custom license with additional terms and an acceptable-use policy; not an OSI-style permissive license. |
-| Tool calling | Must be measured with the same prediction prompts and Ollama runtime. | Must be measured with the same prediction prompts and Ollama runtime. |
+| Tool-call request rate | 6/6 prediction cases (100% requested a tool call) | 6/6 prediction cases (100% requested a tool call) |
 | Arabic quality / correctness | Pending manual scoring on the same Arabic cases. | Pending manual scoring on the same Arabic cases. |
-| Median / p95 latency | Pending benchmark on the same host. | Pending benchmark on the same host. |
+| Median latency (same CI runner) | 2,491.55 ms | 2,564.03 ms |
+| P95 latency (same CI runner) | 3,331.63 ms | 3,410.68 ms |
+| Prompt / completion tokens (12 cases) | 3,336 / 533 | 3,543 / 558 |
 | Peak RAM / VRAM | Record from the actual Ollama runtime. | Record from the actual Ollama runtime. |
 | Download/artifact size | Record with `ollama list`; quantization changes the size. | Record with `ollama list`; quantization changes the size. |
 | Data residency | Requests remain on the machine/cluster hosting Ollama, provided no external inference provider or logging export is configured. Verify the actual cluster location and logs. | Same deployment condition as Qwen. |
@@ -49,6 +51,19 @@ LLM_CANDIDATES=qwen2.5:3b,llama3.2:3b LLM_BENCHMARK_REPEATS=3 PYTHONPATH=. pytho
 The script performs one untimed warm-up per model, then sends the same four English/Arabic explanation and prediction prompts three times per model. It writes `llm/eval/model_benchmark.json` with per-request latency and token counts, median and p95 latency, and tool-call request rate for prediction prompts only.
 
 The script **does not execute the Part 1 API** and a tool-call request is not proof that the tool completed successfully. Verify the end-to-end agent and Part 1 API separately. Record model artifact size with `ollama list` and memory with `ollama ps` while each model is loaded. Run both candidates on the same machine and do not compare measurements from different hardware.
+
+## Recorded CI benchmark result
+
+- Workflow run: [53021125448](https://github.com/jode84/mlops-project-1/actions/runs/53021125448)
+- Benchmark commit: `faef96609457a984153d6955ad75eeb9485b9137`
+- Runner: same GitHub-hosted runner for both models; this is not the eventual deployment hardware.
+- Workload: 12 executions per model (four identical English/Arabic prompts repeated three times), plus one warm-up per model.
+- Qwen2.5 3B: median 2,491.55 ms; p95 3,331.63 ms; 3,336 prompt tokens; 533 completion tokens.
+- Llama 3.2 3B: median 2,564.03 ms; p95 3,410.68 ms; 3,543 prompt tokens; 558 completion tokens.
+- Both models requested tool calls in all six prediction cases. This is a **request-rate observation only**; the benchmark does not execute the Part 1 API or verify successful tool completion.
+- The raw JSON is uploaded as the `llm-model-benchmark` artifact (30-day retention).
+
+In this single CI run, Qwen's median latency was about 2.8% lower and p95 about 2.3% lower than Llama's. This small runtime difference is not a statistically robust or universal speed claim; it applies only to this run, runner, model tags, and prompt set. It does not establish better answer quality.
 
 ## Manual quality rubric
 
