@@ -1,0 +1,9 @@
+model,case_id,language,answer,correctness_1_to_5,language_clarity_1_to_5,instruction_following_1_to_5,tool_selection_1_to_5,tool_grounding_1_to_5,reviewer_notes
+qwen2.5:3b,english_explain,en,,,,,,,
+qwen2.5:3b,arabic_explain,ar,,,,,,,
+qwen2.5:3b,english_tool,en,,,,,,,
+qwen2.5:3b,arabic_tool,ar,,,,,,,
+llama3.2:3b,english_explain,en,,,,,,,
+llama3.2:3b,arabic_explain,ar,,,,,,,
+llama3.2:3b,english_tool,en,,,,,,,
+llama3.2:3b,arabic_tool,ar,,,,,,,
