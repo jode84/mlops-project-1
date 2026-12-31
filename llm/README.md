@@ -2,10 +2,14 @@
 
 This folder adds an LLM agent without changing the Part 1 FastAPI churn service. The agent asks Ollama to call the existing Part 1 `/predict` endpoint; it does not duplicate the churn model.
 
+## Model selection
+
+Part 2 selects and compares its own language models. It does not depend on Lab 6 or on a Lab 6 `choose_model.py` file. The current `qwen2.5:3b` default is a provisional small-model setting, not a measured winner. Record the two-or-more candidate comparison, Arabic quality, latency, resource use, cost, license, and data-residency considerations in `llm/MODEL_COMPARISON.md` after running the evaluation on the target environment.
+
 ## Configuration
 
 - `OLLAMA_URL`: Ollama API base URL (default `http://ollama:11434`).
-- `OLLAMA_MODEL`: model tag (default `qwen2.5:3b`). Before the demo, set this to the exact model selected by Lab 6 `choose_model.py`; the default is only a placeholder.
+- `OLLAMA_MODEL`: Ollama model tag (default `qwen2.5:3b`, provisional until Part 2 evaluation).
 - `PART1_PREDICT_URL`: full Part 1 prediction URL (default `http://mlops-churn-api:8000/predict`).
 - `AGENT_HTTP_TIMEOUT`: upstream timeout in seconds (default 90).
 
@@ -19,7 +23,7 @@ docker compose up -d --build
 docker compose exec ollama ollama pull qwen2.5:3b
 ```
 
-If the Lab 6 selected model is different, set `OLLAMA_MODEL` before starting Compose and pull that exact tag. On Linux, change `PART1_PREDICT_URL` to a hostname/IP reachable from the agent container; `host.docker.internal` may need an explicit host-gateway mapping.
+To test another candidate, set `OLLAMA_MODEL` before starting Compose and pull that exact tag. On Linux, change `PART1_PREDICT_URL` to a hostname/IP reachable from the agent container; `host.docker.internal` may need an explicit host-gateway mapping.
 
 Check the agent:
 
@@ -51,4 +55,4 @@ pytest -q llm/tests
 
 ## Important validation boundary
 
-The GitHub-hosted branch can be linted and unit-tested, but Ollama model download, actual tool-call behavior, and network access to the Part 1 API require a runtime environment. Do not report those as passed until exercised end-to-end.
+The GitHub-hosted branch can be linted and unit-tested, but Ollama model download, actual tool-call behavior, Arabic quality, and network access to the Part 1 API require runtime validation. Do not report those as passed until exercised end-to-end.
