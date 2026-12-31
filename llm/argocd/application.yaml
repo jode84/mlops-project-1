@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: llm-agent-extension
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/jode84/mlops-project-1.git
+    targetRevision: main
+    path: llm/k8s
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: default
+  syncPolicy:
+    automated:
+      prune: false
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=false
