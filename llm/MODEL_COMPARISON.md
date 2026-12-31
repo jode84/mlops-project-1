@@ -18,7 +18,7 @@ The initial Ollama configuration uses `qwen2.5:3b` as a provisional, resource-co
 | Data residency | Local Ollama deployment planned; verify actual hosting | Verify actual hosting |
 | Estimated cost per 1,000 requests | Measure tokens and runtime assumptions | Measure tokens and runtime assumptions |
 
-## Evaluation method
+## Reproducible runtime benchmark\n\nRun the same small prompt set against two Ollama models on the same machine:\n\n```bash\nOLLAMA_URL=http://localhost:11434 LLM_CANDIDATES=qwen2.5:3b,llama3.2:3b PYTHONPATH=. python -m llm.eval.benchmark_models\n```\n\nThe script records per-case latency, token counts, and whether the model requested a tool call in `llm/eval/model_benchmark.json`. It does not execute the Part 1 tool and does not assign semantic or Arabic-quality scores; those require manual review and an end-to-end agent test. Repeat the run to obtain stable p50/p95 and cold-start measurements.\n\n## Evaluation method
 
 1. Run the same Arabic and English golden-set prompts against each candidate.
 2. Score answer correctness and Arabic clarity using a documented rubric.
