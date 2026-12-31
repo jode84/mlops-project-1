@@ -1,5 +1,5 @@
-from llm.guardrails import MAX_INPUT_CHARS, check_input
 from llm.eval.benchmark_models import tool_metrics
+from llm.guardrails import MAX_INPUT_CHARS, check_input
 
 
 def test_accepts_normal_question():
