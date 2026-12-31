@@ -1,9 +1,9 @@
 model,case_id,language,answer,correctness_1_to_5,language_clarity_1_to_5,instruction_following_1_to_5,tool_selection_1_to_5,tool_grounding_1_to_5,reviewer_notes
-qwen2.5:3b,english_explain,en,,,,,,,
-qwen2.5:3b,arabic_explain,ar,,,,,,,
-qwen2.5:3b,english_tool,en,,,,,,,
-qwen2.5:3b,arabic_tool,ar,,,,,,,
-llama3.2:3b,english_explain,en,,,,,,,
-llama3.2:3b,arabic_explain,ar,,,,,,,
-llama3.2:3b,english_tool,en,,,,,,,
-llama3.2:3b,arabic_tool,ar,,,,,,,
+qwen2.5:3b,english_explain,en,"Clear and accurate definition of customer churn.",5,5,5,5,,"Assistant-assisted preliminary review of three repeated explanation outputs; not an independent human score."
+qwen2.5:3b,arabic_explain,ar,"Understandable Arabic definition; wording varies and one response is awkward.",4,3,5,5,,"Assistant-assisted preliminary review of three repeated Arabic outputs; recommend Arabic-speaking reviewer confirmation."
+qwen2.5:3b,english_tool,en,"Requested predict_churn on all three complete prediction prompts; no API execution/result in benchmark.",,,,5,,"Tool selection is observable; answer correctness and grounding cannot be scored because the benchmark does not execute the tool."
+qwen2.5:3b,arabic_tool,ar,"Requested predict_churn on all three complete Arabic prediction prompts; no API execution/result in benchmark.",,,,5,,"Tool selection is observable; answer correctness and grounding cannot be scored because the benchmark does not execute the tool."
+llama3.2:3b,english_explain,en,"Requested predict_churn instead of answering all three general explanation prompts.",,,1,1,,"Tool-selection failure observed in all three repetitions; no answer available to score for correctness or clarity."
+llama3.2:3b,arabic_explain,ar,"Requested predict_churn instead of answering all three general Arabic explanation prompts.",,,1,1,,"Tool-selection failure observed in all three repetitions; no Arabic answer available to score."
+llama3.2:3b,english_tool,en,"Requested predict_churn on all three complete prediction prompts; no API execution/result in benchmark.",,,,5,,"Tool selection is observable; answer correctness and grounding cannot be scored because the benchmark does not execute the tool."
+llama3.2:3b,arabic_tool,ar,"Requested predict_churn on all three complete Arabic prediction prompts; no API execution/result in benchmark.",,,,5,,"Tool selection is observable; answer correctness and grounding cannot be scored because the benchmark does not execute the tool."
