@@ -55,3 +55,17 @@ def test_agent_calls_part1_prediction_tool():
     assert "0.827" in response.json()["answer"]
     assert upstream.call_count == 3
     assert upstream.call_args_list[1].args[0].endswith("/predict")
+
+
+def test_metrics_endpoint_exposes_prometheus_format():
+    response = client.get("/metrics")
+    assert response.status_code == 200
+    assert "llm_agent_requests_total" in response.text
+    assert "llm_agent_request_duration_seconds" in response.text
+
+
+def test_agent_response_includes_trace_id():
+    with patch("llm.agent._post_json", return_value={"message": {"content": "Hello"}}):
+        response = client.post("/agent/query", json={"message": "Explain churn briefly."})
+    assert response.status_code == 200
+    assert response.json()["trace_id"]
