@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 import time
 import uuid
@@ -30,6 +31,7 @@ TOOL_CALLS = Counter("llm_agent_tool_calls_total", "Tool calls", ["tool", "outco
 TOKENS = Counter("llm_agent_tokens_total", "Tokens reported by Ollama", ["kind"])
 GUARDRAIL_BLOCKS = Counter("llm_agent_guardrail_blocks_total", "Requests blocked by input guardrails", ["reason"])
 
+logger = logging.getLogger("llm.agent")
 app = FastAPI(title="MLOps LLM Tool Agent", version="0.2.0")
 
 
@@ -99,6 +101,7 @@ def query_agent(request: AgentRequest) -> dict[str, Any]:
         raise HTTPException(status_code=400, detail={"guardrail": guardrail.reason, "trace_id": trace_id})
 
     outcome = "error"
+    logger.info("agent_request_started trace_id=%s model=%s", trace_id, OLLAMA_MODEL)
     try:
         messages: list[dict[str, Any]] = [
             {
@@ -118,6 +121,7 @@ def query_agent(request: AgentRequest) -> dict[str, Any]:
         )
         TOKENS.labels(kind="prompt").inc(int(first.get("prompt_eval_count", 0) or 0))
         TOKENS.labels(kind="completion").inc(int(first.get("eval_count", 0) or 0))
+        logger.info("ollama_response_received trace_id=%s prompt_tokens=%s completion_tokens=%s", trace_id, first.get("prompt_eval_count", 0), first.get("eval_count", 0))
         assistant_message = first.get("message", {})
         tool_calls = assistant_message.get("tool_calls", [])
         tool_results: list[dict[str, Any]] = []
@@ -130,7 +134,9 @@ def query_agent(request: AgentRequest) -> dict[str, Any]:
             if not isinstance(args, dict):
                 TOOL_CALLS.labels(tool="predict_churn", outcome="invalid_arguments").inc()
                 raise RuntimeError("The model returned invalid tool arguments.")
+            logger.info("part1_tool_started trace_id=%s tool=predict_churn", trace_id)
             result = predict_churn(args)
+            logger.info("part1_tool_completed trace_id=%s tool=predict_churn", trace_id)
             TOOL_CALLS.labels(tool="predict_churn", outcome="success").inc()
             tool_results.append(result)
             messages.append(assistant_message)
@@ -146,8 +152,10 @@ def query_agent(request: AgentRequest) -> dict[str, Any]:
         else:
             answer = assistant_message.get("content", "")
         outcome = "success"
+        logger.info("agent_request_completed trace_id=%s outcome=success tool_calls=%s", trace_id, len(tool_results))
         return {"answer": answer, "tool_results": tool_results, "model": OLLAMA_MODEL, "trace_id": trace_id}
     except (RuntimeError, ValueError, KeyError, TypeError) as exc:
+        logger.warning("agent_request_failed trace_id=%s error_type=%s", trace_id, type(exc).__name__)
         raise HTTPException(status_code=502, detail={"message": str(exc), "trace_id": trace_id}) from exc
     finally:
         REQUESTS.labels(outcome=outcome).inc()
