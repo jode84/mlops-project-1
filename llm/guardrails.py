@@ -6,6 +6,12 @@ from dataclasses import dataclass
 
 MAX_INPUT_CHARS = 2_000
 
+# Normalize Arabic-Indic and Eastern Arabic-Indic digits before applying numeric PII rules.
+_DIGIT_TRANSLATION = str.maketrans(
+    "٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹",
+    "01234567890123456789",
+)
+
 # Deliberately conservative patterns. These are a first layer, not a full DLP system.
 PII_PATTERNS = (
     re.compile(r"(?i)\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b"),
@@ -32,7 +38,8 @@ def check_input(value: str) -> GuardrailResult:
         return GuardrailResult(False, "empty_input")
     if len(value) > MAX_INPUT_CHARS:
         return GuardrailResult(False, "input_too_long")
-    if any(pattern.search(value) for pattern in PII_PATTERNS):
+    normalized = value.translate(_DIGIT_TRANSLATION)
+    if any(pattern.search(normalized) for pattern in PII_PATTERNS):
         return GuardrailResult(False, "possible_pii")
     if any(pattern.search(value) for pattern in INJECTION_PATTERNS):
         return GuardrailResult(False, "prompt_injection")
