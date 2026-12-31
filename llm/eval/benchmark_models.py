@@ -136,7 +136,13 @@ def main() -> int:
                         "latency_ms": latency_ms,
                         "prompt_tokens": result.get("prompt_eval_count"),
                         "completion_tokens": result.get("eval_count"),
+                        "expected_tool": case_id.endswith("_tool"),
                         "tool_call_requested": bool(message.get("tool_calls")),
+                        "tool_names": [
+                            item.get("function", {}).get("name")
+                            for item in message.get("tool_calls", [])
+                            if isinstance(item, dict)
+                        ],
                         "answer": message.get("content", ""),
                     }
                 )
@@ -156,6 +162,7 @@ def main() -> int:
             "tool_call_rate": round(
                 sum(row["tool_call_requested"] for row in tool_samples) / len(tool_samples), 3
             ),
+            **tool_metrics(samples),
             "prompt_tokens": sum(row["prompt_tokens"] or 0 for row in samples),
             "completion_tokens": sum(row["completion_tokens"] or 0 for row in samples),
             "semantic_quality": "manual review required",
