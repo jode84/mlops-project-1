@@ -7,7 +7,7 @@ spec:
   project: default
   source:
     repoURL: https://github.com/jode84/mlops-project-1.git
-    targetRevision: main
+    targetRevision: part2-llm-agent-extension
     path: llm/k8s
   destination:
     server: https://kubernetes.default.svc
