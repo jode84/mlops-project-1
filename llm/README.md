@@ -56,3 +56,26 @@ pytest -q llm/tests
 ## Important validation boundary
 
 The GitHub-hosted branch can be linted and unit-tested, but Ollama model download, actual tool-call behavior, Arabic quality, and network access to the Part 1 API require runtime validation. Do not report those as passed until exercised end-to-end.
+
+
+## Observability and SLOs
+
+The agent exposes Prometheus metrics at `/metrics`, including request count/outcome, request latency, Part 1 tool-call outcomes, prompt/completion token counts, and guardrail blocks. Every accepted response and upstream error includes a request `trace_id`. This ID is not a distributed trace; OpenTelemetry spans remain future work.
+
+See [OBSERVABILITY.md](OBSERVABILITY.md) for initial SLOs, PromQL queries, alert rules, and the Grafana dashboard JSON at `llm/grafana/llm-agent-dashboard.json`. Prometheus scraping and Grafana import must be verified in the actual cluster.
+
+## Kubernetes and Argo CD
+
+The Kubernetes resources are in `llm/k8s/`. The Argo CD Application manifest is `llm/k8s/argocd-app.yaml` and tracks the repository `main` branch. After the Part 2 pull request is reviewed and merged, apply the Application manifest to a cluster with Argo CD installed:
+
+```bash
+kubectl apply -f llm/k8s/argocd-app.yaml
+kubectl -n argocd get applications
+kubectl -n default get deployments,pods,services
+```
+
+The agent image is published by GitHub Actions only after changes reach `main` and the evaluation workflow succeeds. Do not sync before the image exists in GHCR and the cluster can pull it.
+
+## Model benchmark
+
+Run the two-candidate runtime benchmark using the instructions in [MODEL_COMPARISON.md](MODEL_COMPARISON.md). It records latency and token/tool-call observations, but semantic and Arabic quality still require manual scoring. Do not present the provisional model as the measured winner.
