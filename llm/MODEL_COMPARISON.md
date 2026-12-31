@@ -62,7 +62,7 @@ Score each generated answer from 1 (poor) to 5 (excellent), using the same promp
 | Tool selection | Does it request `predict_churn` for a complete prediction request and avoid requesting it for general explanations? |
 | Tool-grounded answer | After the real Part 1 call, does it report the returned result without changing or inventing the probability? |
 
-For each model, record the score per prompt and calculate the average. Keep the raw outputs with the benchmark report so the scores can be reviewed.
+For each model, record the score per prompt and calculate the average. Keep the raw outputs with the benchmark report so the scores can be reviewed. A blank, ready-to-fill CSV with one row per model/prompt pair is provided at `llm/eval/quality_scorecard_template.csv`; copy it for each review and fill the generated answer and 1–5 scores. Do not treat blank cells as zero or claim a winner until the scorecard has been completed.
 
 ## Cost method
 
