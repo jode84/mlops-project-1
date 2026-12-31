@@ -69,3 +69,31 @@ def test_agent_response_includes_trace_id():
         response = client.post("/agent/query", json={"message": "Explain churn briefly."})
     assert response.status_code == 200
     assert response.json()["trace_id"]
+
+
+def test_readiness_checks_ollama_and_part1_dependencies():
+    from contextlib import nullcontext
+    from types import SimpleNamespace
+
+    with patch("llm.agent.urlopen", side_effect=[
+        nullcontext(SimpleNamespace(status=200)),
+        nullcontext(SimpleNamespace(status=200)),
+    ]) as upstream:
+        response = client.get("/ready")
+    assert response.status_code == 200
+    assert response.json()["status"] == "ready"
+    assert upstream.call_count == 2
+
+
+def test_readiness_returns_503_when_dependency_is_unavailable():
+    from urllib.error import URLError
+    from contextlib import nullcontext
+    from types import SimpleNamespace
+
+    with patch("llm.agent.urlopen", side_effect=[
+        URLError("Ollama unavailable"),
+        nullcontext(SimpleNamespace(status=200)),
+    ]):
+        response = client.get("/ready")
+    assert response.status_code == 503
+    assert "ollama" in response.json()["detail"]["not_ready"]
