@@ -8,7 +8,7 @@ import time
 import uuid
 from typing import Any
 from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
+from urllib.request import Request, urlopen\nfrom urllib.parse import urlsplit, urlunsplit
 
 from fastapi import FastAPI, HTTPException, Response
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
@@ -83,6 +83,26 @@ TOOLS = [{
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok", "model": OLLAMA_MODEL, "ollama_url": OLLAMA_URL}
+
+
+@app.get("/ready")
+def ready() -> dict[str, str]:
+    """Readiness check for Ollama and the Part 1 API dependencies."""
+    checks = {
+        "ollama": f"{OLLAMA_URL.rstrip('/')}/api/tags",
+        "part1": urlunsplit((*urlsplit(PREDICT_URL)._replace(path=urlsplit(PREDICT_URL).path.rsplit("/", 1)[0] + "/health"),)),
+    }
+    unavailable = []
+    for dependency, url in checks.items():
+        try:
+            with urlopen(url, timeout=3) as response:
+                if response.status >= 400:
+                    unavailable.append(dependency)
+        except (HTTPError, URLError, TimeoutError):
+            unavailable.append(dependency)
+    if unavailable:
+        raise HTTPException(status_code=503, detail={"not_ready": unavailable})
+    return {"status": "ready"}
 
 
 @app.get("/metrics")
