@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "llm/**"
+      - ".dockerignore"
       - ".github/workflows/llm-eval.yml"
   push:
     branches: [main, part2-llm-agent-extension]
