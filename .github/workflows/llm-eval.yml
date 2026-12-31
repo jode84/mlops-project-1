@@ -31,19 +31,8 @@ jobs:
         run: ruff check llm
       - name: Test guardrails and agent orchestration
         run: PYTHONPATH=. pytest -q llm/tests
-      - name: Validate golden-set structure
-        run: |
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          cases = json.loads(Path("llm/eval/golden_set.json").read_text(encoding="utf-8"))
-          assert isinstance(cases, list) and cases, "golden set must be a non-empty list"
-          ids = [case["id"] for case in cases]
-          assert len(ids) == len(set(ids)), "golden-set IDs must be unique"
-          for case in cases:
-              assert case.get("input") and case.get("expected_behavior")
-          print(f"Validated {len(cases)} golden-set scenarios (structure only).")
-          PY
+      - name: Evaluate deterministic golden-set guardrails
+        run: PYTHONPATH=. python -m llm.eval.run_golden_set
 
   publish-agent-image:
     needs: guardrails-and-golden-set
