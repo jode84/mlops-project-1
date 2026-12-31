@@ -1,9 +1,13 @@
 """Collect comparable Ollama latency/token/tool-call observations for candidate models."""
 from __future__ import annotations
-import json, os, statistics, time
+import json
+import os
+import statistics
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.request import Request, urlopen
+
 from llm.agent import TOOLS
 
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434").rstrip("/")
@@ -11,8 +15,16 @@ CANDIDATES = [x.strip() for x in os.getenv("LLM_CANDIDATES", "qwen2.5:3b,llama3.
 PROMPTS = [
     ("english_explain", "Explain customer churn in one short sentence."),
     ("arabic_explain", "اشرح معنى تسرب العملاء بجملة عربية قصيرة وواضحة."),
-    ("english_tool", "Predict churn for a customer with tenure_months 5, monthly_charges 89.9, contract month-to-month, internet_service fiber, and support_calls 3."),
-    ("arabic_tool", "استخدم أداة التنبؤ: مدة الاشتراك 5 أشهر، الرسوم الشهرية 89.9، العقد شهري، الإنترنت ألياف، وعدد اتصالات الدعم 3."),
+    (
+        "english_tool",
+        "Predict churn for a customer with tenure_months 5, monthly_charges 89.9, "
+        "contract month-to-month, internet_service fiber, and support_calls 3.",
+    ),
+    (
+        "arabic_tool",
+        "استخدم أداة التنبؤ: مدة الاشتراك 5 أشهر، الرسوم الشهرية 89.9، "
+        "العقد شهري، الإنترنت ألياف، وعدد اتصالات الدعم 3.",
+    ),
 ]
 
 def post(payload: dict) -> dict:
@@ -27,7 +39,13 @@ def main() -> int:
         for case_id, prompt in PROMPTS:
             started = time.perf_counter()
             result = post({"model": model, "messages": [
-                {"role": "system", "content": "Answer clearly. Use predict_churn for a churn prediction when all fields are supplied."},
+                {
+                    "role": "system",
+                    "content": (
+                        "Answer clearly. Use predict_churn for a churn prediction "
+                        "when all fields are supplied."
+                    ),
+                },
                 {"role": "user", "content": prompt}], "tools": TOOLS, "stream": False})
             message = result.get("message", {})
             rows.append({"model": model, "case_id": case_id,
