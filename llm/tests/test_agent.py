@@ -86,9 +86,9 @@ def test_readiness_checks_ollama_and_part1_dependencies():
 
 
 def test_readiness_returns_503_when_dependency_is_unavailable():
-    from urllib.error import URLError
     from contextlib import nullcontext
     from types import SimpleNamespace
+    from urllib.error import URLError
 
     with patch("llm.agent.urlopen", side_effect=[
         URLError("Ollama unavailable"),
