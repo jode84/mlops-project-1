@@ -1,0 +1,46 @@
+name: llm-evaluation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "llm/**"
+      - ".github/workflows/llm-eval.yml"
+  push:
+    branches: [main]
+    paths:
+      - "llm/**"
+      - ".github/workflows/llm-eval.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  guardrails-and-golden-set:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Install project test dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Lint LLM extension
+        run: ruff check llm
+      - name: Test guardrails and agent orchestration
+        run: pytest -q llm/tests
+      - name: Validate golden-set structure
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          cases = json.loads(Path("llm/eval/golden_set.json").read_text(encoding="utf-8"))
+          assert isinstance(cases, list) and cases, "golden set must be a non-empty list"
+          ids = [case["id"] for case in cases]
+          assert len(ids) == len(set(ids)), "golden-set IDs must be unique"
+          for case in cases:
+              assert case.get("input") and case.get("expected_behavior")
+          print(f"Validated {len(cases)} golden-set scenarios (structure only).")
+          PY
