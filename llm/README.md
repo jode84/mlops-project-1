@@ -66,10 +66,10 @@ See [OBSERVABILITY.md](OBSERVABILITY.md) for initial SLOs, PromQL queries, alert
 
 ## Kubernetes and Argo CD
 
-The Kubernetes resources are in `llm/k8s/`. The Argo CD Application manifest is `llm/k8s/argocd-app.yaml` and tracks the repository `main` branch. After the Part 2 pull request is reviewed and merged, apply the Application manifest to a cluster with Argo CD installed:
+The Kubernetes resources are in `llm/k8s/`. The Argo CD Application manifest is `llm/argocd/application.yaml` and tracks the repository `main` branch. After the Part 2 pull request is reviewed and merged, apply the Application manifest to a cluster with Argo CD installed:
 
 ```bash
-kubectl apply -f llm/k8s/argocd-app.yaml
+kubectl apply -f llm/argocd/application.yaml
 kubectl -n argocd get applications
 kubectl -n default get deployments,pods,services
 ```
