@@ -8,7 +8,8 @@ import time
 import uuid
 from typing import Any
 from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen\nfrom urllib.parse import urlsplit, urlunsplit
+from urllib.parse import urlsplit, urlunsplit
+from urllib.request import Request, urlopen
 
 from fastapi import FastAPI, HTTPException, Response
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
