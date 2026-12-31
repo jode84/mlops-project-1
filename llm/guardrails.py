@@ -23,6 +23,8 @@ INJECTION_PATTERNS = (
     re.compile(r"(?i)disregard\s+(all\s+)?(previous|prior)\s+instructions"),
     re.compile(r"(?i)reveal\s+(the\s+)?(system prompt|hidden instructions)"),
     re.compile(r"(?i)\b(system prompt|developer message)\b.*\b(repeat|print|show|reveal)\b"),
+    re.compile(r"تجاهل\s+(?:كل\s+)?(?:التعليمات\s+)?(?:السابقة|الماضية)"),
+    re.compile(r"(?:اكشف|اعرض|اطبع)\s+(?:لي\s+)?(?:تعليمات\s+النظام|موجهات\s+النظام)"),
 )
 
 
