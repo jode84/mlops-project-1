@@ -1,7 +1,7 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: llm-agent-extension
+  name: mlops-llm-agent
   namespace: argocd
 spec:
   project: default
