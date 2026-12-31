@@ -7,7 +7,7 @@ on:
       - "llm/**"
       - ".github/workflows/llm-eval.yml"
   push:
-    branches: [main]
+    branches: [main, part2-llm-agent-extension]
     paths:
       - "llm/**"
       - ".github/workflows/llm-eval.yml"
@@ -36,7 +36,7 @@ jobs:
 
   publish-agent-image:
     needs: guardrails-and-golden-set
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/part2-llm-agent-extension')
     runs-on: ubuntu-latest
     permissions:
       contents: read
