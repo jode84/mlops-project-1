@@ -1,0 +1,44 @@
+
+groups:
+  - name: mlops-slo-alerts
+    interval: 15s
+    rules:
+      # Availability SLO: at least 99% successful requests.
+      # Alert when the error ratio exceeds the 1% error budget
+      # continuously for 5 minutes.
+      - alert: HighErrorRate
+        expr: |
+          (
+            sum(rate(llm_agent_requests_total{outcome="error"}[5m]))
+            /
+            clamp_min(sum(rate(llm_agent_requests_total[5m])), 0.001)
+          ) > 0.01
+        for: 5m
+        labels:
+          severity: critical
+          service: llm-agent
+        annotations:
+          summary: "LLM Agent availability SLO is at risk"
+          description: "The LLM Agent error ratio has exceeded 1% for 5 minutes."
+
+      # Alert if the LLM Agent is unavailable.
+      - alert: LLMAgentDown
+        expr: up{job="llm-agent"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: llm-agent
+        annotations:
+          summary: "LLM Agent is down"
+          description: "Prometheus cannot scrape the LLM Agent metrics endpoint."
+
+      # Alert when significant input data drift is detected.
+      - alert: ChurnDataDriftDetected
+        expr: churn_data_drift_detected == 1
+        for: 1m
+        labels:
+          severity: warning
+          service: churn-api
+        annotations:
+          summary: "Significant churn input data drift detected"
+          description: "PSI for feature {{ $labels.feature }} has reached the configured drift threshold."
