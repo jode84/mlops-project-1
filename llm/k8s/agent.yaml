@@ -35,6 +35,10 @@ spec:
               value: http://mlops-churn-api:8000/predict
             - name: AGENT_HTTP_TIMEOUT
               value: "90"
+            - name: OTEL_EXPORTER_OTLP_TRACES_ENDPOINT
+              value: http://jaeger:4317
+            - name: OTEL_EXPORTER_OTLP_INSECURE
+              value: "true"
           resources:
             requests:
               cpu: "100m"

@@ -303,3 +303,53 @@ The RUNBOOK records a successful Minikube rollback test and provides the detaile
 **Institution:** Jordan University of Science and Technology (JUST)
 
 **Semester:** Fall 2026/2027
+
+
+## 12. Part 2 — LLM agent, evaluation, guardrails, and observability
+
+The Part 2 extension adds an Ollama-backed tool-calling agent while reusing the Part 1 FastAPI prediction service.
+
+```mermaid
+flowchart LR
+    U["User request"] --> G["Input guardrails\nPII, prompt injection, length"]
+    G --> A["LLM Agent"]
+    A <--> O["Ollama\nqwen2.5:3b"]
+    A -->|predict_churn tool| P["Part 1 FastAPI\n/predict"]
+    P --> A
+    A --> R["Answer to user"]
+
+    CI["GitHub Actions"] --> E["Golden-set evaluation"]
+    E -->|pass| IMG["Build and publish agent image"]
+    IMG --> AR["Argo CD Application"]
+    AR --> K["Kubernetes / Minikube"]
+    K --> A
+    K --> O
+
+    A -. OTLP traces .-> J["Jaeger"]
+    A -. Prometheus metrics .-> PR["Prometheus"]
+    PR --> GR["Grafana dashboard"]
+    PR --> AL["SLO alert rules"]
+```
+
+### Part 2 component responsibilities
+
+| Component | Responsibility |
+|---|---|
+| Ollama | Serves the selected local language model. |
+| LLM Agent | Applies input guardrails, calls Ollama, and invokes the Part 1 prediction tool when requested. |
+| Part 1 FastAPI `/predict` | Performs the existing churn prediction; the agent does not duplicate this model. |
+| Golden-set workflow | Runs deterministic evaluation in GitHub Actions before the change is accepted. |
+| Guardrails | Reject empty/oversized input, obvious PII patterns, and common English/Arabic prompt-injection phrases. |
+| Argo CD | Reconciles the Kubernetes manifests from the repository's `main` branch. |
+| Jaeger | Receives OpenTelemetry traces from the agent, including Ollama and Part 1 tool spans. |
+| Prometheus and Grafana | Collect agent request, latency, token, tool-call, and guardrail metrics and display the dashboard. |
+
+### Part 2 request flow
+
+1. A request reaches the LLM Agent and is checked by the deterministic input guardrails.
+2. An allowed request is sent to Ollama with the available `predict_churn` tool definition.
+3. When the model requests the tool, the agent calls the Part 1 FastAPI `/predict` endpoint and returns the result to Ollama for a final answer.
+4. The agent exposes Prometheus metrics and exports OpenTelemetry spans to Jaeger.
+5. The golden-set evaluation runs in CI; Argo CD deploys the Kubernetes resources from `main`.
+
+Runtime deployment, trace collection, dashboard ingestion, and alert firing must still be verified in the target Minikube cluster. Committed manifests alone are not evidence of a successful live deployment.
